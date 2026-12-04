@@ -13,7 +13,7 @@ import { guideFor, guidesFor } from '../i18n/guideContent';
 import { toolSeoFor, toolTextFor } from '../i18n/toolContent';
 import { translate } from '../i18n/catalog';
 import { landingBySlug } from '../content/landing';
-import { DEFAULT_LANG, ENGLISH_ONLY_PATHS, isLive, liveLocales, localeOf, localePath, splitPath, type Lang } from '../i18n/locales';
+import { DEFAULT_LANG, ENGLISH_ONLY_PATHS, indexedLocales, isLive, liveLocales, localeOf, localePath, splitPath, type Lang } from '../i18n/locales';
 import { RESPONSIVE_CSS } from './responsive';
 import { THEME_CSS, THEME_INIT_SCRIPT } from './themeColors';
 
@@ -220,10 +220,13 @@ export function seoForPath(raw: string): PageSeo {
   // Legal pages are English only: under /es/ they keep the translated page chrome, are kept out of the index and point at the English original.
   if (lang !== DEFAULT_LANG && ENGLISH_ONLY_PATHS.includes(path)) return { ...seo, noindex: true, canonical: abs(path), alternates: [] };
 
-  // every language version of this page, plus x-default pointing at English; only when there is more than one language to point at
-  const live = liveLocales();
-  if (live.length > 1 && !ENGLISH_ONLY_PATHS.includes(path)) {
-    seo.alternates = [...live.map((l) => ({ hreflang: l.hreflang, href: abs(localePath(path, l.code)) })), { hreflang: 'x-default', href: abs(path) }];
+  // A language that is not indexed (Locale.indexed) keeps its pages for visitors but out of search results: noindex,follow, own canonical, no hreflang.
+  if (!localeOf(lang).indexed) return { ...seo, noindex: true, alternates: [] };
+
+  // every indexed language version of this page, plus x-default pointing at English; only when there is more than one indexed language to point at
+  const indexed = indexedLocales();
+  if (indexed.length > 1 && !ENGLISH_ONLY_PATHS.includes(path)) {
+    seo.alternates = [...indexed.map((l) => ({ hreflang: l.hreflang, href: abs(localePath(path, l.code)) })), { hreflang: 'x-default', href: abs(path) }];
   }
   return seo;
 }
@@ -293,7 +296,7 @@ export function headHtml(d: PageSeo): string {
     `<meta property="og:image:height" content="630">`,
     `<meta property="og:image:alt" content="${esc(translate(d.lang, 'iDuckPDF: free PDF tools in your browser'))}">`,
     `<meta property="og:locale" content="${loc.og}">`,
-    ...(d.alternates.length ? liveLocales().filter((l) => l.code !== d.lang).map((l) => `<meta property="og:locale:alternate" content="${l.og}">`) : []),
+    ...(d.alternates.length ? indexedLocales().filter((l) => l.code !== d.lang).map((l) => `<meta property="og:locale:alternate" content="${l.og}">`) : []),
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(d.title)}">`,
     `<meta name="twitter:description" content="${esc(d.description)}">`,
