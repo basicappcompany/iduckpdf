@@ -5,7 +5,7 @@
  */
 import { readdirSync, readFileSync, statSync, existsSync } from 'fs';
 import { join, relative, sep } from 'path';
-import { splitPath, localeOf, localePath, liveLocales, ENGLISH_ONLY_PATHS, DEFAULT_LANG } from '../src/i18n/locales';
+import { splitPath, localeOf, localePath, indexedLocales, ENGLISH_ONLY_PATHS, DEFAULT_LANG } from '../src/i18n/locales';
 
 const dist = join(__dirname, '..', 'dist');
 const SITE = 'https://iduckpdf.com';
@@ -37,6 +37,8 @@ for (const pg of pages) {
   const robots = one(html, /<meta name="robots" content="([^"]*)"/);
   const noindex = !!robots && robots.includes('noindex');
   if (!robots) fail(path, 'missing robots meta');
+  // A language that is not indexed (Locale.indexed) must keep every page out of search results.
+  if (!noindex && !localeOf(splitPath(path).lang).indexed) fail(path, `its language is not indexed, but robots is "${robots}"`);
   if (noindex) continue; // placeholders and forms only need to say noindex
   indexable++;
   if (/^\/en-gb(\/|$)/.test(path)) overlayPages++;
@@ -91,11 +93,11 @@ for (const pg of pages) {
 
 // hreflang: every language version lists the same cluster, includes itself and x-default, and each member points back (reciprocity)
 {
-  const multi = liveLocales().length > 1;
+  const multi = indexedLocales().length > 1;
   for (const [self, alts] of altsOf) {
     if (!alts.some((a) => a.href === self)) fail(self, 'hreflang set does not include the page itself');
     if (!alts.some((a) => a.hreflang === 'x-default')) fail(self, 'hreflang set has no x-default');
-    const live = liveLocales().length;
+    const live = indexedLocales().length;
     if (alts.length !== live + 1) fail(self, `hreflang set has ${alts.length} entries, expected ${live + 1}`);
     for (const a of alts) {
       if (a.hreflang === 'x-default') continue;
@@ -112,7 +114,7 @@ for (const pg of pages) {
       if (!altsOf.has(self)) fail(self, 'a multi-language site: this page declares no hreflang alternates');
       void lang;
     }
-  } else if (altsOf.size) fail('hreflang', 'alternates present although only one language is live');
+  } else if (altsOf.size) fail('hreflang', 'alternates present although only one language is indexed');
 }
 
 // English (UK) repeats the US text wherever the spelling is the same; that is what hreflang en-GB / en-US is for, so a page and its en-GB twin do not count as duplicates

@@ -16,7 +16,7 @@ const pub = join(__dirname, '..', 'public');
 mkdirSync(pub, { recursive: true });
 
 import { abs } from '../src/lib/seoData'; // the host serves the guides index at /guides/ and a language home at /es/
-import { DEFAULT_LANG, ENGLISH_ONLY_PATHS, liveLocales, localePath } from '../src/i18n/locales';
+import { DEFAULT_LANG, ENGLISH_ONLY_PATHS, indexedLocales, localePath } from '../src/i18n/locales';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /* ---------------- sitemap.xml ---------------- */
@@ -33,9 +33,9 @@ const pages: { path: string; prio: string; freq: string }[] = [
   { path: '/privacy', prio: '0.3', freq: 'yearly' },
   { path: '/terms', prio: '0.3', freq: 'yearly' },
 ];
-// One <url> per language version of each page. Each carries xhtml:link alternates for every version plus x-default (English), the
-// same set the page itself declares in its <head>, so search engines get the language cluster from either place.
-const live = liveLocales();
+// One <url> per indexed language version of each page (Locale.indexed; languages that are not indexed are noindex and stay out). Each
+// carries xhtml:link alternates for every indexed version plus x-default (English), the same set the page itself declares in its <head>.
+const live = indexedLocales();
 const entries = pages.flatMap((p) => {
   const multi = live.length > 1 && !ENGLISH_ONLY_PATHS.includes(p.path);
   const versions = multi ? live : live.filter((l) => l.code === DEFAULT_LANG);

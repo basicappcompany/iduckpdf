@@ -6,7 +6,7 @@
  */
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { DEFAULT_LANG, LOCALES, ENGLISH_ONLY_PATHS, isLang, localeOf, localePath, localizeLink, splitPath } from '../src/i18n/locales';
+import { DEFAULT_LANG, LOCALES, ENGLISH_ONLY_PATHS, indexedLocales, isLang, localeOf, localePath, localizeLink, splitPath } from '../src/i18n/locales';
 import { setCatalog, translate, type Catalog } from '../src/i18n/catalog';
 import { abs, headHtml, seoForPath } from '../src/lib/seoData';
 import { problemsFor, sourceStrings } from './i18n-check';
@@ -80,15 +80,16 @@ check('English head has no hreflang and no catalog script', !/hreflang|\/i18n\//
 /* ---- SEO with Spanish switched on ---- */
 es.live = true;
 const eS = seoForPath('/es/merge-pdf');
-check('es tool page: self-referencing canonical, indexable, lang es', eS.canonical === 'https://iduckpdf.com/es/merge-pdf' && !eS.noindex && eS.lang === 'es');
+check('es tool page: self-referencing canonical, held back from search (noindex) while Spanish is not indexed, lang es', eS.canonical === 'https://iduckpdf.com/es/merge-pdf' && eS.noindex === !localeOf('es').indexed && eS.lang === 'es');
 check('es tool page: translated title and description from the catalog', eS.title === 'Unir archivos PDF gratis | iDuckPDF' && eS.description.startsWith('Combina varios PDF'));
-check('es tool page: hreflang en-US, es and x-default', JSON.stringify(eS.alternates) === JSON.stringify([{ hreflang: 'en-US', href: 'https://iduckpdf.com/merge-pdf' }, { hreflang: 'es', href: 'https://iduckpdf.com/es/merge-pdf' }, { hreflang: 'x-default', href: 'https://iduckpdf.com/merge-pdf' }]));
-check('the English page lists the same cluster and is its own x-default', JSON.stringify(seoForPath('/merge-pdf').alternates) === JSON.stringify(eS.alternates));
+check('a page in a language that is not indexed lists no hreflang', localeOf('es').indexed || eS.alternates.length === 0);
+check('only English (US) is indexed, so the English page lists no hreflang either', indexedLocales().map((l) => l.code).join() === 'en' && seoForPath('/merge-pdf').alternates.length === 0 && !seoForPath('/merge-pdf').noindex);
+check('en-GB pages are held back from search (near-copies of the US pages)', seoForPath('/en-gb/merge-pdf').noindex && seoForPath('/en-gb/merge-pdf').alternates.length === 0);
 const ld = JSON.stringify(eS.jsonLd);
 check('es structured data: language, localized URLs, translated how-to', ld.includes('"inLanguage":"es"') && ld.includes('https://iduckpdf.com/es/merge-pdf') && ld.includes('Cómo usar Unir PDF') && !ld.includes('"url":"https://iduckpdf.com/merge-pdf"'));
 check('es breadcrumbs link to the Spanish pages and use translated names', ld.includes('"name":"Inicio"') && ld.includes('https://iduckpdf.com/es/'));
 const h = headHtml(eS);
-check('es head: catalog script before the app, og:locale es_ES, alternate og locale, hreflang links', h.indexOf('/i18n/es.js') > -1 && h.includes('og:locale" content="es_ES"') && h.includes('og:locale:alternate" content="en_US"') && h.includes('<link rel="alternate" hreflang="x-default"'));
+check('es head: catalog script before the app, og:locale es_ES, noindex,follow and no hreflang links', h.indexOf('/i18n/es.js') > -1 && h.includes('og:locale" content="es_ES"') && h.includes('<meta name="robots" content="noindex,follow">') && !h.includes('hreflang='));
 check('es home: folder canonical /es/ and a translated title', seoForPath('/es').canonical === 'https://iduckpdf.com/es/' && seoForPath('/es/').title.startsWith('iDuckPDF: herramientas'));
 check('es home: FAQ comes from the catalog', JSON.stringify(seoForPath('/es/').jsonLd).includes('¿Es gratis?'));
 check('es guides index keeps the slash under the prefix', seoForPath('/es/guides').canonical === 'https://iduckpdf.com/es/guides/' && abs('/es/guides') === 'https://iduckpdf.com/es/guides/');
