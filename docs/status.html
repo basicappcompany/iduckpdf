@@ -254,7 +254,7 @@
    DATA. Edit here. States: done | progress | todo | waiting | later.  Owners: me | you | both | external | none.
    "me" = I can do it with no input. "you" = only you can. "both" = I do the mechanics, you sign in / approve / supply a secret.
    =================================================================================================================== */
-const VERIFIED = "15 Nov 2026 (typecheck, 278 Node tests + 51 language checks, 45 + 109 browser checks locally and on the live site, SEO audit on 1,340 pages, live health check 19/19, live sitemap 1,273 URLs)";
+const VERIFIED = "5 Dec 2026 (PR #59: CI green with the browser tests; the English-only change checked live with curl: English pages index,follow, other languages noindex,follow, sitemap English only. Not checked: Search Console, which the browser tool cannot read). Before that: 15 Nov 2026 (typecheck, 278 Node tests + 51 language checks, 45 + 109 browser checks locally and on the live site, SEO audit on 1,340 pages, live health check 19/19, live sitemap 1,273 URLs)";
 const REPO = "https://github.com/basicappcompany/iduckpdf";
 
 /* GENERATED:TOOLS:START (scripts/gen-status.ts: do not edit by hand) */
@@ -396,6 +396,9 @@ const PHASES = [
     I("11.14", "Re-check Search Console and Bing, run the Rich Results Test", "todo", "both", { prio: 2, effort: "15 min", note: "On 14 Nov Search Console showed 0 clicks, 0 impressions and 'Processing data'; Bing has not been looked at since 11 Nov. I can read both in Chrome while you are signed in.", steps: ["Tell me when to look (after a few days of data).", "I report queries, indexed pages and errors, and run the Rich Results Test on a tool page and a guide."] }),
     I("11.15", "Post the listings drafted in OUTREACH.md", "todo", "you", { prio: 2, effort: "1-2 h", note: "Drafted for Product Hunt, AlternativeTo, free-tools lists and a Show HN; nothing has been posted. Same job as 5.14.", steps: ["Read OUTREACH.md and edit anything you do not want to say.", "Post from your own accounts, one place at a time, no bought links."] }),
     I("11.16", "More tools from the competitor gap list", "later", "me", { effort: "days each", note: "Not built: PDF/A, EPUB/ODT/RTF to PDF, marketplace label croppers, a PDF highlighter. Each new tool needs copy, a guide and translations in all ten languages. Not on the public roadmap page yet." }),
+    I("11.17", "Google stopped showing the site; index English (US) only (PR #59)", "done", "none", { when: "5 Dec", note: "Search Console exports of 5 Dec: impressions peaked at 3,726 on 25 Nov and fell to almost none from 26 Nov; indexed pages 489 to 76. No manual action (the owner checked). All four iDuck sites fell between 22 and 26 Nov, at the end of Google's November 2026 core update; the likely cause is machine-translated pages no native speaker has read, on domains a few weeks old, plus English (UK) near-copies (iDuckCalculator's 68 'Google chose different canonical' pages were all en-GB). Change: the nine machine-translated languages and English (UK) are now noindex,follow with their own canonical, out of the sitemap and out of hreflang (`Locale.indexed`, true only for English (US)); visitors can still use them. The audit passes with 133 indexable pages and a 133-URL sitemap (was 1,273), and no page lists hreflang. CI green, browser tests included; checked live with curl after the deploy. Recovery, if it comes, usually waits for a later core update and takes weeks to months." }),
+    I("11.18", "Search Console after the English-only change", "todo", "you", { prio: 2, effort: "5 min", note: "The browser tool loads Search Console but cannot read or click it, so this is yours. The sitemap address did not change, so Google re-reads it on its own; resubmitting only speeds that up.", steps: ["Search Console (the company Google account), property iduckpdf.com: Indexing, Sitemaps, resubmit https://iduckpdf.com/sitemap.xml.", "Security and Manual actions, Security issues: confirm it is clear (Manual actions was clear on 5 Dec).", "URL Inspection on the home page, then Test live URL: confirm it is available to Google.", "In two to four weeks, export Indexing, Pages and Performance again to measure the effect."] }),
+    I("11.19", "Cloudflare Pages git build fails on every commit", "todo", "you", { prio: 3, effort: "5 min", note: "A 'Cloudflare Pages' check (Cloudflare's own git integration) reports Build failed on main since at least 30 Nov (660f186) and on PR #59. The site does not depend on it: GitHub Actions builds, tests and deploys with wrangler (the deploy job passed). The failing check only adds noise to every pull request.", steps: ["Cloudflare dashboard, Workers and Pages, iduckpdf, Settings, Builds: turn off automatic deployments from the git integration (or disconnect the repository), since GitHub Actions deploys the site.", "Or, if you want Cloudflare to build it instead, set the build command to npm run export:web and the output to dist, then remove the wrangler step."] }),
   ]},
 ];
 
@@ -418,6 +421,7 @@ const DECISIONS = [
   ["Theme and layout", "Web colours are CSS variables and width-dependent layout is CSS, so pre-rendered pages never flash or shift.", "9 Nov"],
   ["Bundle", "Heavy code (PDF engine, encryption, OCR, Office converters) is lazy; SEO text is not in the JavaScript bundle.", "9 Nov"],
   ["Docs", "Docs ride along with the pull request that changes the work.", "9 Nov"],
+  ["Search index: English (US) only", "Only English (US) pages are offered to search engines; the other languages are noindex,follow and out of the sitemap and hreflang until a native speaker has read them, and English (UK) stays out while it is the US text with British spelling. Reason: Google stopped showing all iDuck sites after the November 2026 core update. Decided by the owner on 5 Dec, applied to all four sites.", "5 Dec"],
 ];
 
 const TIMELINE = [
@@ -450,6 +454,7 @@ const TIMELINE = [
   ["14 Nov 2026", "Three more tools, split by size, JPG to PDF under a size limit", "Count the words, Bates numbering and PDF to Markdown with guides and 10-language copy: 54 tools (PRs #47-#48). OUTREACH.md drafted, nothing posted."],
   ["14 Nov 2026", "Security and PageSpeed grades recorded", "Mozilla Observatory A+, securityheaders.com A+, PageSpeed mobile 95-100 with accessibility fixed to 100 (PRs #49-#52)."],
   ["15 Nov 2026", "Docs sync and live verification", "278 Node tests, 51 language checks, 45 + 109 browser checks (locally and on the live site), SEO audit on 1,340 pages, live health check 19/19, live sitemap 1,273 URLs."],
+  ["5 Dec 2026", "Google traffic gone; English-only index (PR #59)", "Search Console showed iDuckPDF and the other iDuck sites falling to almost no impressions between 22 and 26 Nov, with no manual action. Only English (US) is now offered to search engines (11.17); the Search Console follow-up is the owner's (11.18)."],
 ];
 
 const SCORECARD = [
