@@ -151,3 +151,8 @@ Not done:
 - Search Console (Domain property iduckpdf.com, signed in as the account in Chrome): checked 2026-11-14. Performance shows 0 clicks and 0 impressions (data only from 7 to 10 Nov, nothing yet) and the Page indexing report says "Processing data, please check again in a day or so". So there are no queries, ranking pages or indexing errors to list yet. Re-check in a few days. Bing Webmaster Tools not checked.
 - Roadmap ideas list: PDF to Markdown/word counter and Bates numbering are now built, so those two ideas should be removed from the roadmap page; the roadmap page now lists only the three older ideas. Other gaps seen at iLovePDF, Smallpdf and pdf.pi7.org: PDF/A, EPUB/ODT/RTF to PDF, marketplace label croppers, PDF highlighter.
 - Turkish/hreflang: covered by the existing completeness test only.
+
+## 5 December 2026: secret scan and commit identity
+
+- **Already fine:** every commit on every branch was scanned for API keys, tokens, private keys and secret files (`.env`, `.pem`, key stores, launcher scripts). Nothing found.
+- **Fixed:** commits now use `basicappcompany` with the GitHub noreply address (repo-local git config) instead of the machine-wide identity. No commit carries a work identity; 10 commits of 8 and 9 Nov 2026 on `main` carry the company mailbox as their author; they stay unless the history is rewritten.
