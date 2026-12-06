@@ -21,7 +21,7 @@ export function FamilyLinks({ compact }: { compact?: boolean }) {
         <Text
           key={f.url}
           accessibilityRole="link"
-          {...({ href: f.url, hrefAttrs: { rel: 'noopener', target: '_blank' } } as any)}
+          {...({ href: f.url, hrefAttrs: { rel: 'noopener nofollow', target: '_blank' } } as any)}
           onPress={Platform.OS === 'web' ? undefined : () => Linking.openURL(f.url)}
           style={{ color: t.ink, fontSize: compact ? 14 : 14.5, paddingVertical: 3, paddingHorizontal: compact ? 10 : 0, opacity: 0.85 }}
         >
